@@ -94,6 +94,16 @@ footer{background:#071135;color:#9aa6cc;padding:26px 0;font-size:14px;text-align
 .mbox li:before{content:"";position:absolute;left:2px;top:17px;width:9px;height:9px;background:var(--red);border-radius:2px}
 @media(max-width:760px){.mbox{padding:26px 20px}.mbox ul{columns:1}.mbox p{text-align:left}}
 @media(max-width:760px){nav{display:none}.wa-btn span{display:none}.wa-btn{padding:14px}}
+.rq{background:#fff;border-radius:14px;border-top:3px solid var(--red);box-shadow:0 2px 14px #0a1a4a14;padding:26px;margin-bottom:22px}
+.rq h3{font-size:20px;color:var(--navy);margin-bottom:16px}
+.rqg{display:grid;grid-template-columns:1fr 1fr;gap:16px}.rqg .f{grid-column:1/-1}
+.rq label{display:block;font-size:14px;font-weight:600;color:var(--navy)}
+.rq input,.rq select,.rq textarea{display:block;width:100%;margin-top:6px;padding:12px 14px;font-family:inherit;font-size:16px;line-height:1.4;color:var(--tx);background:#fff;border:1px solid #7d88a8;border-radius:8px}
+.rq textarea{min-height:110px;resize:vertical}
+.rq input:focus,.rq select:focus,.rq textarea:focus{outline:2px solid var(--blue);outline-offset:1px}
+.rq button{margin-top:18px;background:#0b7a3e;color:#fff;border:0;border-radius:8px;padding:14px 26px;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}.rq button:hover{background:#096433}
+.rq .nt{margin-top:12px;font-size:14px;color:var(--mut)}
+@media(max-width:760px){.rq{padding:22px 18px}.rqg{grid-template-columns:1fr}.rq button{width:100%}}
 </style>
 </head>
 <body>
@@ -131,6 +141,17 @@ footer{background:#071135;color:#9aa6cc;padding:26px 0;font-size:14px;text-align
 
 <section id="contacts"><div class="w">
   <h2 data-t="ct"></h2><p class="sub" data-t="ctp"></p>
+  <form class="rq" id="rq">
+    <h3 data-q="h"></h3>
+    <div class="rqg">
+      <label><span data-q="name"></span> *<input name="name" required maxlength="80" autocomplete="name"></label>
+      <label><span data-q="comp"></span><input name="comp" maxlength="120" autocomplete="organization"></label>
+      <label class="f"><span data-q="svc"></span> *<select name="svc" id="rq-svc" required></select></label>
+      <label class="f"><span data-q="msg"></span> *<textarea name="msg" id="rq-msg" required maxlength="1000"></textarea></label>
+    </div>
+    <button type="submit" data-q="send"></button>
+    <p class="nt" data-q="note"></p>
+  </form>
   <div class="ct">
     <div class="card"><h3>🇹🇷 Türkiye</h3><p>Yeni, 1506. Sk. No:57, 54300 Hendek/Sakarya<br>
       <a href="tel:+905395579854">+90 539 557 9854</a> · <a href="https://wa.me/905395579854">WhatsApp</a><br>
@@ -218,6 +239,7 @@ function setLang(l){
   var w=WA[l],q='?text='+encodeURIComponent(w[1]);
   $('#wa-label').textContent=w[0];
   $('#wa-tr').href='https://wa.me/905395579854'+q;
+  setReq(l);
   try{localStorage.setItem('lang',l)}catch(e){}
 }
 var M={ru:["Подробнее →","Закрыть"],en:["Learn more →","Close"],uz:["Batafsil →","Yopish"]};
@@ -265,7 +287,7 @@ function openSvc(i){CUR={t:"svc",i:i};
   }else h+=pp(ps);
   if(x[1].length)h+='<ul>'+x[1].map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul>';
   x[2].forEach(function(p){h+='<p>'+p+'</p>'});
-  h+='<a class="btn" href="#contacts" onclick="closeSvc()">'+d.cta+'</a>';
+  h+='<a class="btn" href="#contacts" onclick="pickReq(\'svc\','+i+')">'+Q[l].btn+'</a>';
   $('#mbody').innerHTML=h;$('#mbox').classList.toggle('wide',ph.length>0);$('#modal').classList.add('open');document.body.style.overflow='hidden';$('#mbox').scrollTop=0;updNav();
 }
 function closeSvc(){$('#modal').classList.remove('open');document.body.style.overflow=''}
@@ -277,9 +299,34 @@ var S={"ru":[["Датчики и концевики","Датчики прибл�
 function renderSup(l){$('#supply').innerHTML=S[l].map(function(x,i){return '<div class="card cl sc" onclick="openSup('+i+')"><img src="'+SP[i]+'" alt="'+x[0]+'" loading="lazy" onerror="this.style.display=\'none\'"><h3>'+x[0]+'</h3><p>'+x[1]+'</p><span class="more">'+M[l][0]+'</span></div>'}).join('')}
 function openSup(i){CUR={t:"sup",i:i};
   var l=document.documentElement.lang,x=S[l][i],li=function(a){return '<ul>'+a.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul>'};
-  $('#mbody').innerHTML='<h3>'+x[0]+'</h3><div class="split"><div class="tx"><p>'+x[1]+'</p></div><div class="ph"><img src="'+SP[i]+'" alt="'+x[0]+'" onerror="var q=this.closest(\'.split\');if(q)q.style.gridTemplateColumns=\'1fr\';this.style.display=\'none\'"></div></div><h4>'+LB[l][0]+'</h4>'+li(x[2])+'<h4>'+LB[l][1]+'</h4>'+li(x[3])+'<a class="btn" href="#contacts" onclick="closeSvc()">'+T[l].cta+'</a>';
+  $('#mbody').innerHTML='<h3>'+x[0]+'</h3><div class="split"><div class="tx"><p>'+x[1]+'</p></div><div class="ph"><img src="'+SP[i]+'" alt="'+x[0]+'" onerror="var q=this.closest(\'.split\');if(q)q.style.gridTemplateColumns=\'1fr\';this.style.display=\'none\'"></div></div><h4>'+LB[l][0]+'</h4>'+li(x[2])+'<h4>'+LB[l][1]+'</h4>'+li(x[3])+'<a class="btn" href="#contacts" onclick="pickReq(\'sup\','+i+')">'+Q[l].btn+'</a>';
   $('#mbox').classList.add('wide');$('#modal').classList.add('open');document.body.style.overflow='hidden';$('#mbox').scrollTop=0;updNav();
 }
+/* Форма заявки: собирает текст и открывает WhatsApp. Номер, на который приходят заявки: */
+var WANUM="905395579854";
+/* Тексты формы и шаблона сообщения */
+var Q={
+ru:{h:"Заявка через WhatsApp",name:"Ваше имя",comp:"Компания",svc:"Что вам нужно",msg:"Опишите задачу",ph:"Например: не запускается частотный преобразователь Danfoss, 15 кВт, ошибка на экране",send:"Отправить в WhatsApp",note:"Откроется WhatsApp с готовым текстом: проверьте его и нажмите «Отправить». Фото оборудования или шильдика можно приложить в чате.",pick:"Выберите из списка",g1:"Услуги",g2:"Поставка компонентов",oth:"Другое",btn:"Оставить заявку",hi:"Здравствуйте! Заявка с сайта iMAR Group.",l:["Имя","Компания","Нужно","Задача"]},
+en:{h:"Request via WhatsApp",name:"Your name",comp:"Company",svc:"What do you need",msg:"Describe the task",ph:"Example: a Danfoss frequency converter, 15 kW, does not start and shows an error",send:"Send via WhatsApp",note:"WhatsApp will open with the text ready: check it and press Send. You can attach photos of the equipment or nameplate in the chat.",pick:"Choose from the list",g1:"Services",g2:"Component supply",oth:"Other",btn:"Send a request",hi:"Hello! Request from the iMAR Group website.",l:["Name","Company","Needed","Task"]},
+uz:{h:"WhatsApp orqali so‘rov",name:"Ismingiz",comp:"Kompaniya",svc:"Sizga nima kerak",msg:"Vazifani yozing",ph:"Masalan: Danfoss chastota o‘zgartirgichi, 15 kVt, ishga tushmayapti, ekranda xato",send:"WhatsApp orqali yuborish",note:"WhatsApp tayyor matn bilan ochiladi: uni tekshirib, yuborish tugmasini bosing. Uskuna yoki uning yorlig‘i suratini chatda biriktirishingiz mumkin.",pick:"Ro‘yxatdan tanlang",g1:"Xizmatlar",g2:"Komponentlar yetkazib berish",oth:"Boshqa",btn:"So‘rov qoldirish",hi:"Assalomu alaykum! iMAR Group saytidan so‘rov.",l:["Ism","Kompaniya","Kerak","Vazifa"]}
+};
+function setReq(l){
+  var q=Q[l],s=$('#rq-svc'),v=s.value;
+  document.querySelectorAll('[data-q]').forEach(function(e){e.textContent=q[e.dataset.q]});
+  $('#rq-msg').placeholder=q.ph;
+  var op=function(t){return function(x,i){return '<option value="'+t+i+'">'+x[0]+'</option>'}};
+  s.innerHTML='<option value="">'+q.pick+'</option><optgroup label="'+q.g1+'">'+T[l].s.map(op('svc')).join('')+'</optgroup><optgroup label="'+q.g2+'">'+S[l].map(op('sup')).join('')+'</optgroup><option value="oth">'+q.oth+'</option>';
+  s.value=v;
+}
+function pickReq(t,i){closeSvc();$('#rq-svc').value=t+i}
+$('#rq').addEventListener('submit',function(e){
+  e.preventDefault();
+  var q=Q[document.documentElement.lang],f=e.target.elements,s=f.svc,t=[q.hi,''];
+  var add=function(k,v){v=v.trim();if(v)t.push(q.l[k]+': '+v)};
+  add(0,f.name.value);add(1,f.comp.value);add(2,s.options[s.selectedIndex].text);add(3,f.msg.value);
+  var u='https://wa.me/'+WANUM+'?text='+encodeURIComponent(t.join('\n'));
+  var w=window.open(u,'_blank');if(w)w.opener=null;else location.href=u;
+});
 var WA={ru:["Написать нам","Здравствуйте! Хочу узнать об услугах iMAR Group."],en:["Message us","Hello! I would like to learn about iMAR Group services."],uz:["Bizga yozing","Assalomu alaykum! iMAR Group xizmatlari haqida bilmoqchiman."]};
 $('#wa-toggle').onclick=function(){$('#wa').classList.toggle('open')};
 document.addEventListener('click',function(e){if(!$('#wa').contains(e.target))$('#wa').classList.remove('open')});
